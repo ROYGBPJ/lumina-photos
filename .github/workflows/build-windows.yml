@@ -1,0 +1,43 @@
+name: Build Windows executable
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build-windows:
+    name: Windows x64 release
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo registry and build output
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: ". -> target"
+
+      # Pure-Rust crates build the UI, decoders and image codecs.
+      # FFmpeg is not linked at compile time: ffmpeg-sidecar locates or downloads the
+      # ffmpeg binary next to the executable at runtime for HEIC/AVIF/JXL and Live Photos.
+      - name: Build release
+        run: cargo build --release
+
+      - name: Upload executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: lumina-photos-windows-x64
+          path: target/release/*.exe
+          if-no-files-found: error
+          retention-days: 14

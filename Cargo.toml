@@ -1,0 +1,54 @@
+[package]
+name = "lumina-photos"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.89"
+description = "A Windows Photos style gallery and deep image inspector, with RAW, next-gen stills, animated images and Live Photos."
+license = "MIT"
+
+[[bin]]
+name = "lumina-photos"
+path = "src/main.rs"
+
+[dependencies]
+# Pure-Rust GUI stack (glow renderer; x11/wayland are only used on Linux).
+eframe = { version = "0.31.1", default-features = false, features = ["glow", "default_fonts", "x11", "wayland"] }
+image = { version = "0.25.10", default-features = false, features = [
+    "rayon",
+    "avif",
+    "bmp",
+    "dds",
+    "exr",
+    "ff",
+    "gif",
+    "hdr",
+    "ico",
+    "jpeg",
+    "png",
+    "pnm",
+    "qoi",
+    "tga",
+    "tiff",
+    "webp",
+] }
+gif = "0.14.2"
+png = "0.18.1"
+rawler = "0.8.0"
+ffmpeg-sidecar = "2.7.1"
+kamadak-exif = "0.6.2"
+rayon = "1.12.0"
+lru = "0.19.3"
+rfd = { version = "0.18.0", default-features = false, features = ["xdg-portal"] }
+md-5 = "0.10.6"
+sha2 = "0.10.9"
+tempfile = "3.27.0"
+flate2 = { version = "1.0", default-features = false, features = ["rust_backend"] }
+
+# WASAPI audio through cpal/rodio. cpal needs no extra SDK on Windows.
+[target.'cfg(windows)'.dependencies]
+rodio = { version = "0.23.0", default-features = false, features = ["playback", "wav"] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+strip = true

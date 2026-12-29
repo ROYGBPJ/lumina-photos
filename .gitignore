@@ -1,0 +1,5 @@
+# Build output (not needed in the repository; GitHub Actions rebuilds it).
+/target/
+
+# Downloadable copy of the source (not part of the repository).
+/lumina-photos.zip
